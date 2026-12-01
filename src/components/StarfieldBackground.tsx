@@ -22,12 +22,23 @@ export default function StarfieldBackground() {
   const isHistoryPage = location.pathname === "/history";
   const bgFile = isRed ? "RBY.png" : "BW.png";
   const [bgSrc, setBgSrc] = useState(imageSources[bgFile]?.cdn || `/images/${bgFile}`);
-  const bgFallback = imageSources[bgFile]?.local || `/images/${bgFile}`;
+  const [bgLoaded, setBgLoaded] = useState(false);
+  const bgEntry = imageSources[bgFile];
+  const bgFallback = bgEntry?.local || `/images/${bgFile}`;
 
   // 主題切替時に背景图片を同步
   useEffect(() => {
-    setBgSrc(imageSources[bgFile]?.cdn || `/images/${bgFile}`);
-  }, [bgFile]);
+    const nextSrc = bgEntry?.cdn || `/images/${bgFile}`;
+    const preload = new Image();
+    setBgLoaded(false);
+    setBgSrc(nextSrc);
+    preload.onload = () => setBgLoaded(true);
+    preload.onerror = () => {
+      setBgSrc(bgFallback);
+      setBgLoaded(true);
+    };
+    preload.src = nextSrc;
+  }, [bgEntry, bgFallback, bgFile]);
 
   const petals = useMemo(() => {
     return Array.from({ length: 18 }, (_, i) => ({
@@ -53,14 +64,19 @@ export default function StarfieldBackground() {
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden" aria-hidden>
       {!isPlainPage && (
-        <div
-          key={theme}
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat animate-bg-fade-in"
-          style={{ backgroundImage: `url(${bgSrc})` }}
-          onError={() => {
-            if (bgSrc !== bgFallback) setBgSrc(bgFallback);
-          }}
-        />
+        <>
+          <div
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 blur-sm"
+            style={{ backgroundImage: `url(${bgEntry?.lqip})` }}
+          />
+          <div
+            key={theme}
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-700 ${
+              bgLoaded ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ backgroundImage: `url(${bgSrc})` }}
+          />
+        </>
       )}
       {/* 読みやすさ用オーバーレイ
           青/白 → 強めの白い半透明マスクで全体を明るく

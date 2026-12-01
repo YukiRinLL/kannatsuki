@@ -46,6 +46,8 @@ export default function MemberCard({ member, index }: Props) {
               src={avatarSrc}
               alt={member.name}
               className="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
               onError={(e) => {
                 e.currentTarget.src = DEFAULT_AVATAR;
               }}

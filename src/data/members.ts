@@ -13,7 +13,7 @@ export const DEFAULT_AVATAR =
 /** アバター URL をプロキシ経由で取得（空の場合はデフォルトアバター） */
 export function getProxiedAvatar(avatar: string): string {
   if (!avatar) return DEFAULT_AVATAR;
-  return IMAGE_PROXY + encodeURIComponent(avatar);
+  return `${IMAGE_PROXY}${encodeURIComponent(avatar)}&w=128&h=128&fit=cover&output=webp&q=75`;
 }
 
 export interface Badge {
